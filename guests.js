@@ -255,7 +255,6 @@ const seating = {
     ]
   },
   "17": { people: [] },
-  "18": { people: [] },
   Head: { people: [] }
 };
 

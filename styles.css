@@ -321,6 +321,97 @@ a.download {
   text-decoration: none;
 }
 
+.service-rail {
+  margin: 0.2rem 0 0.4rem;
+  padding: 0.85rem 0.7rem 0.35rem;
+  border-radius: 1.1rem;
+  background: linear-gradient(180deg, #f7f1fc 0%, #fff 70%);
+  border: 1px solid var(--line);
+}
+
+.service-rail .kicker { margin-bottom: 0.85rem; }
+
+.service-rail ol {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 0.35rem;
+  margin: 0;
+  padding: 0 0 0.45rem;
+  position: relative;
+}
+
+.service-rail ol::before {
+  content: "";
+  position: absolute;
+  left: 6%;
+  right: 6%;
+  top: 0.42rem;
+  height: 2px;
+  background: #d9c8ee;
+}
+
+.service-rail li {
+  position: relative;
+  text-align: center;
+  padding-top: 1.15rem;
+  min-width: 0;
+}
+
+.service-rail li::before {
+  content: "";
+  position: absolute;
+  top: 0.18rem;
+  left: 50%;
+  width: 0.72rem;
+  height: 0.72rem;
+  margin-left: -0.36rem;
+  border-radius: 50%;
+  background: #7a5ea8;
+  box-shadow: 0 0 0 4px #f4ecfb;
+  z-index: 1;
+}
+
+.service-rail li:nth-child(2)::before { background: #c47aa8; }
+.service-rail li:nth-child(3)::before { background: #5f7eb8; }
+.service-rail li:nth-child(4)::before { background: #c47aa8; }
+.service-rail li:nth-child(5)::before { background: #5f7eb8; }
+.service-rail li:nth-child(6)::before { background: #d08a4c; }
+.service-rail li:nth-child(7)::before { background: #3c2a55; }
+
+.service-rail .when,
+.service-rail .what {
+  display: block;
+}
+
+.service-rail .when {
+  font-size: 0.68rem;
+  letter-spacing: 0.02em;
+  font-weight: 500;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+.service-rail .what {
+  margin-top: 0.15rem;
+  font-size: 0.72rem;
+  line-height: 1.25;
+  color: var(--muted);
+}
+
+@media (max-width: 720px) {
+  .service-rail ol {
+    display: flex;
+    overflow-x: auto;
+    gap: 0;
+    padding-bottom: 0.7rem;
+  }
+
+  .service-rail li {
+    flex: 0 0 6.4rem;
+  }
+}
+
 .piece img {
   width: 100%;
   display: block;
@@ -391,6 +482,19 @@ a.download {
 .dance { top: 24%; left: 32%; width: 34%; text-align: center; padding: 1.1rem 0; background: #d9c4ef; border-radius: 0.45rem; }
 .setty { top: 34%; right: 0.3rem; writing-mode: vertical-rl; background: #efe4fb; padding: 0.5rem 0.2rem; border-radius: 0.4rem; }
 .aisle { position: absolute; top: 46%; left: 18%; color: #7a5ea8; letter-spacing: 0.7rem; }
+.feature {
+  position: absolute;
+  width: 5.2rem;
+  margin: 0;
+  padding: 0.4rem 0.35rem;
+  border-radius: 0.55rem;
+  border: 1px solid #e2c48a;
+  background: #fff6e4;
+  color: var(--ink);
+  font-size: 0.68rem;
+  line-height: 1.25;
+  text-align: center;
+}
 .camera { right: 4%; bottom: 2%; }
 
 .tbl,
