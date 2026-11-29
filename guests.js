@@ -148,12 +148,12 @@ const seating = {
   },
   "10": {
     people: [
-      "Mr Hilari Costa",
-      "Mr Lal Fernando",
-      "Mr Priyantha Jayasooriya",
       "Mr Jude Herman",
       "Mr Jude Perera",
       "Mr Bonny Perera",
+      "Mr Hilari Costa",
+      "Mr Lal Fernando",
+      "Mr Priyantha Jayasooriya",
       "VMASTER photography",
       "VMASTER photography",
       "VMASTER photography",
