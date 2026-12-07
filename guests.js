@@ -203,7 +203,7 @@ const seating = {
       "Mr Madawa Dilshan",
       "Mr Naveen Wickremasinghe",
       "Mrs Chanuri Saneesha",
-      "Mrs Udari Pabodhini",
+      "Mrs Weranga Kaweesha",
       "Miss Sapna Gamage"
     ]
   },
@@ -228,15 +228,15 @@ const seating = {
       "Mr Ruchira Maduranga",
       "Mr Kapila Indrajith",
       "Mr Sirantha Vass",
+      "Mr Manjula Prabath",
+      "Miss Mary Athuraliya",
       "Mrs Darshika Nilochani",
       "Mrs L.D. Somawathi",
       "Miss Maneesha Sivaneththi",
-      "Miss Mary Athuraliya",
       "Mr Amila",
       "Mr W. Sudarman",
       "Mr W. Poojitha",
-      "Mr Manjula Prabath",
-      "Mrs Weranga Kaweesha"
+      "Mrs L.D. Surani"
     ]
   },
   "16": {
@@ -254,7 +254,15 @@ const seating = {
       "Master Daham"
     ]
   },
-  "17": { people: [] },
+  "17": {
+    people: [
+      "Mr & Mrs Ranjith Aberathne",
+      "Mr & Mrs Upali Bandara",
+      "Mr & Mrs Upali Ariyawansha",
+      "Mr & Mrs Shammi Fernando",
+      "Mr & Mrs Sheran Fernando"
+    ]
+  },
   Head: { people: [] }
 };
 
