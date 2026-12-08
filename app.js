@@ -4,7 +4,7 @@ const passwordHashes = {
   Grandeezza: "1e2c05d93ba5d4e27a0be1d70bd224462af31d15e95d1f9cc652922a315575ef",
   VMASTER: "4508c6e57c19468c98c8d9a1e8af29bd34837fc34dafaf8b60998aad1f79fcdb",
   "Senuri-Deco": "42431d61eb83fcc070a4375e39d3615754d51e18ff3483c329b87c4664cde0b3",
-  "WIFI music": "136d87fd039467663c1dfe36747ea036a50e5abbe795d72fef387d1b3209f49d",
+  "WIFI music": "5b959bcaaef00d2e60d2bbb21a9ab3f61fa3a7b47f527b707b6e872eff8dec36",
   Naveen: "bf8beb25f9cbd2f94e7d197eb1d0191a7fc0d5b20731ac87280bd28d8853e248",
   Roshen: "4bb752e8cbdcc2140c286d67a90a86ec3920e69e09bb6a983c8aed8fa91e9434",
   Sewwandi: "74e299becc80b77ac902aaef9444b3f702eced4278a5d5b9958fad3bcd944368",
