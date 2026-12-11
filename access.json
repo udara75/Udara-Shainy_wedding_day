@@ -1,0 +1,10 @@
+{
+  "decorations.html": ["Udara", "Shainy", "Grandeezza", "VMASTER", "Senuri-Deco", "WIFI music", "Naveen", "Roshen", "Sewwandi", "Shehan", "Sandani", "Dilki", "Udari", "Shashik", "Samith", "Ruchira", "Ruwan", "Sanda", "Dulitha"],
+  "guests.html": ["Udara", "Shainy", "Grandeezza"],
+  "menu.html": ["Udara", "Shainy", "Grandeezza", "Roshen", "Shehan", "Shashik"],
+  "timeline.html": ["Udara", "Shainy", "Grandeezza", "VMASTER", "Senuri-Deco", "WIFI music", "Naveen", "Roshen", "Sewwandi", "Shehan", "Sandani", "Dilki", "Udari", "Shashik", "Samith", "Ruchira", "Ruwan", "Sanda", "Dulitha"],
+  "saxophone.html": ["Udara", "Shainy", "Naveen", "Ruwan", "Grandeezza", "WIFI music"],
+  "questions.html": ["Udara", "Shainy"],
+  "band.html": ["Udara", "Shainy", "Naveen", "Ruwan", "Grandeezza", "WIFI music"],
+  "duties.html": ["Udara", "Shainy", "Grandeezza", "VMASTER", "Senuri-Deco", "WIFI music", "Naveen", "Roshen", "Sewwandi", "Shehan", "Sandani", "Dilki", "Udari", "Shashik", "Samith", "Ruchira", "Ruwan", "Sanda", "Dulitha"]
+}

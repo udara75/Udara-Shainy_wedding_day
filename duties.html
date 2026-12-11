@@ -15,7 +15,27 @@
     </header>
     <main class="card">
       <a class="back" href="index.html">Back</a>
-      <p class="lead">Tick a task when it is finished. The page records who marked it done.</p>
+      <p class="lead">Type a task and the names, then save. Everyone else sees the same list.</p>
+      <form id="add-task">
+        <label for="task-title">New task</label>
+        <input id="task-title" required placeholder="Task name">
+        <label for="udara-responsible">Udara's side, responsible</label>
+        <input id="udara-responsible" placeholder="Responsible person">
+        <label for="udara-people">Udara's side, people on the task</label>
+        <input id="udara-people" placeholder="Names">
+        <label for="shainy-responsible">Shainy's side, responsible</label>
+        <input id="shainy-responsible" placeholder="Responsible person">
+        <label for="shainy-people">Shainy's side, people on the task</label>
+        <input id="shainy-people" placeholder="Names">
+        <button type="submit">Add task</button>
+      </form>
+      <form id="token-form">
+        <label for="github-token">GitHub token</label>
+        <input id="github-token" type="password" autocomplete="off" placeholder="Same token as Questions, once on this browser">
+        <button type="submit" class="quiet">Save token on this browser</button>
+      </form>
+      <p id="save-status" class="access-hint" role="status"></p>
+      <button id="save-duties" type="button">Save tasks and names</button>
       <section class="piece">
         <h2>Still to do</h2>
         <div id="open" class="qa-list"></div>

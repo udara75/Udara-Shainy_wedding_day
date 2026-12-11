@@ -114,6 +114,10 @@ document.getElementById("sign-out").addEventListener("click", () => {
 });
 
 function showHome(name) {
+  WeddingAccess.ready().then(() => renderHome(name));
+}
+
+function renderHome(name) {
   who.textContent = name;
   const list = document.getElementById("sections");
   list.replaceChildren();
