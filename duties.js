@@ -96,7 +96,17 @@ function taskRow(task) {
       render();
       await publish();
     });
-    actions.appendChild(save);
+    const remove = document.createElement("button");
+    remove.type = "button";
+    remove.className = "quiet";
+    remove.textContent = "Delete";
+    remove.addEventListener("click", async () => {
+      tasks = tasks.filter((item) => item.id !== task.id);
+      editingId = "";
+      render();
+      await publish();
+    });
+    actions.append(save, remove);
   } else {
     const edit = document.createElement("button");
     edit.type = "button";
