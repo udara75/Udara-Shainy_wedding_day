@@ -21,9 +21,10 @@ function emptyNote(text) {
   return note;
 }
 
-function field(value, onInput) {
+function field(value, onInput, type) {
   const input = document.createElement("input");
-  input.value = value;
+  if (type) input.type = type;
+  input.value = value || "";
   input.addEventListener("input", () => onInput(input.value));
   return input;
 }
@@ -45,6 +46,7 @@ function taskRow(task) {
   const udara = task.rows[0] || { responsible: "", people: "" };
   const shainy = task.rows[1] || { responsible: "", people: "" };
   const editing = editingId === task.id;
+  const timeInput = field(task.time, () => {}, "time");
   const titleInput = field(task.title, () => {});
   const udaraResponsible = field(udara.responsible, () => {});
   const udaraPeople = field(udara.people, () => {});
@@ -53,6 +55,7 @@ function taskRow(task) {
 
   if (editing) {
     line.append(
+      cell(timeInput),
       cell(titleInput),
       cell(udaraResponsible),
       cell(udaraPeople),
@@ -61,6 +64,7 @@ function taskRow(task) {
     );
   } else {
     line.append(
+      textCell(showTime(task.time)),
       textCell(task.title),
       textCell(udara.responsible),
       textCell(udara.people),
@@ -77,6 +81,7 @@ function taskRow(task) {
     save.type = "button";
     save.textContent = "Save";
     save.addEventListener("click", async () => {
+      task.time = timeInput.value;
       task.title = titleInput.value.trim();
       if (!task.rows[0]) task.rows[0] = { side: "Udara's side", responsible: "", people: "" };
       if (!task.rows[1]) task.rows[1] = { side: "Shainy's side", responsible: "", people: "" };
@@ -139,7 +144,7 @@ function board(list) {
   grid.className = "duty-table";
   const head = document.createElement("thead");
   const headRow = document.createElement("tr");
-  ["Task", "Udara's responsible", "Udara's people", "Shainy's responsible", "Shainy's people", ""].forEach((text) => {
+  ["Time", "Task", "Udara's responsible", "Udara's people", "Shainy's responsible", "Shainy's people", ""].forEach((text) => {
     const cellHead = document.createElement("th");
     cellHead.textContent = text;
     headRow.appendChild(cellHead);
@@ -152,11 +157,24 @@ function board(list) {
   return wrap;
 }
 
+function showTime(value) {
+  if (!value) return "";
+  const parts = value.split(":");
+  const hour = Number(parts[0]);
+  const suffix = hour >= 12 ? "PM" : "AM";
+  const twelve = hour % 12 || 12;
+  return twelve + ":" + parts[1] + " " + suffix;
+}
+
+function byTime(a, b) {
+  return (a.time || "99:99").localeCompare(b.time || "99:99");
+}
+
 function render() {
   openBox.replaceChildren();
   doneBox.replaceChildren();
-  const open = tasks.filter((task) => !task.done);
-  const done = tasks.filter((task) => task.done);
+  const open = tasks.filter((task) => !task.done).sort(byTime);
+  const done = tasks.filter((task) => task.done).sort(byTime);
   if (!open.length) openBox.appendChild(emptyNote("Nothing left to do."));
   else openBox.appendChild(board(open));
   if (!done.length) doneBox.appendChild(emptyNote("Nothing marked done yet."));
@@ -203,6 +221,7 @@ async function publish() {
 
 document.getElementById("add-task").addEventListener("submit", async (event) => {
   event.preventDefault();
+  const time = document.getElementById("task-time");
   const title = document.getElementById("task-title");
   const udaraResponsible = document.getElementById("udara-responsible");
   const udaraPeople = document.getElementById("udara-people");
@@ -210,6 +229,7 @@ document.getElementById("add-task").addEventListener("submit", async (event) => 
   const shainyPeople = document.getElementById("shainy-people");
   tasks.push({
     id: Date.now().toString(),
+    time: time.value,
     title: title.value.trim(),
     done: false,
     doneBy: "",
