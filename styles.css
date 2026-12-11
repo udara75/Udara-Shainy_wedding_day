@@ -29,6 +29,7 @@ body {
 }
 
 .page.wide { max-width: 44rem; }
+.page.board { max-width: 76rem; }
 
 .mast {
   text-align: center;
@@ -595,10 +596,12 @@ textarea {
 }
 .duty-table th,
 .duty-table td {
-  padding: 0.55rem 0.65rem;
+  padding: 0.45rem 0.5rem;
   border: 1px solid var(--line);
   text-align: left;
-  vertical-align: top;
+  vertical-align: middle;
+  white-space: nowrap;
 }
 .duty-table th { background: var(--blush); font-weight: 500; }
-.duty-table input { padding: 0.4rem 0.5rem; }
+.duty-table input { width: 11rem; padding: 0.4rem 0.5rem; }
+.duty-table button { width: auto; margin: 0.25rem 0 0; padding: 0.45rem 0.8rem; }

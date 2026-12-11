@@ -27,73 +27,72 @@ function field(value, onInput) {
   return input;
 }
 
-function table(task) {
-  const wrap = document.createElement("div");
-  wrap.className = "duty-wrap";
-  const grid = document.createElement("table");
-  grid.className = "duty-table";
-  const head = document.createElement("thead");
-  const headRow = document.createElement("tr");
-  ["Side", "Responsible", "People on this task"].forEach((text) => {
-    const cell = document.createElement("th");
-    cell.textContent = text;
-    headRow.appendChild(cell);
-  });
-  head.appendChild(headRow);
-  const body = document.createElement("tbody");
-  task.rows.forEach((row) => {
-    const line = document.createElement("tr");
-    const side = document.createElement("td");
-    side.textContent = row.side;
-    const responsible = document.createElement("td");
-    responsible.appendChild(field(row.responsible, (value) => { row.responsible = value; }));
-    const people = document.createElement("td");
-    people.appendChild(field(row.people, (value) => { row.people = value; }));
-    line.append(side, responsible, people);
-    body.appendChild(line);
-  });
-  grid.append(head, body);
-  wrap.appendChild(grid);
-  return wrap;
+function cell(node) {
+  const box = document.createElement("td");
+  box.appendChild(node);
+  return box;
 }
 
-function card(task) {
-  const block = document.createElement("article");
-  block.className = "qa-card";
-  const title = document.createElement("p");
-  title.className = "qa-q";
-  title.appendChild(field(task.title, (value) => { task.title = value; }));
-  block.append(title, table(task));
+function taskRow(task) {
+  const line = document.createElement("tr");
+  const udara = task.rows[0] || { responsible: "", people: "" };
+  const shainy = task.rows[1] || { responsible: "", people: "" };
+  line.append(
+    cell(field(task.title, (value) => { task.title = value; })),
+    cell(field(udara.responsible, (value) => { udara.responsible = value; })),
+    cell(field(udara.people, (value) => { udara.people = value; })),
+    cell(field(shainy.responsible, (value) => { shainy.responsible = value; })),
+    cell(field(shainy.people, (value) => { shainy.people = value; }))
+  );
 
+  const action = document.createElement("td");
   if (task.done) {
-    const who = document.createElement("p");
-    who.className = "access-hint";
-    who.textContent = "Marked done by " + task.doneBy;
+    action.textContent = "Done by " + task.doneBy;
     const undo = document.createElement("button");
     undo.type = "button";
     undo.className = "quiet";
-    undo.textContent = "Mark not done";
+    undo.textContent = "Undo";
     undo.addEventListener("click", async () => {
       task.done = false;
       task.doneBy = "";
       render();
       await publish();
     });
-    block.append(who, undo);
-    return block;
+    action.appendChild(undo);
+  } else {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.textContent = "Mark done";
+    button.addEventListener("click", async () => {
+      task.done = true;
+      task.doneBy = me;
+      render();
+      await publish();
+    });
+    action.appendChild(button);
   }
+  line.appendChild(action);
+  return line;
+}
 
-  const button = document.createElement("button");
-  button.type = "button";
-  button.textContent = "Mark done";
-  button.addEventListener("click", async () => {
-    task.done = true;
-    task.doneBy = me;
-    render();
-    await publish();
+function board(list) {
+  const wrap = document.createElement("div");
+  wrap.className = "duty-wrap";
+  const grid = document.createElement("table");
+  grid.className = "duty-table";
+  const head = document.createElement("thead");
+  const headRow = document.createElement("tr");
+  ["Task", "Udara responsible", "Udara people", "Shainy responsible", "Shainy people", ""].forEach((text) => {
+    const cellHead = document.createElement("th");
+    cellHead.textContent = text;
+    headRow.appendChild(cellHead);
   });
-  block.append(button);
-  return block;
+  head.appendChild(headRow);
+  const body = document.createElement("tbody");
+  list.forEach((task) => body.appendChild(taskRow(task)));
+  grid.append(head, body);
+  wrap.appendChild(grid);
+  return wrap;
 }
 
 function render() {
@@ -102,9 +101,9 @@ function render() {
   const open = tasks.filter((task) => !task.done);
   const done = tasks.filter((task) => task.done);
   if (!open.length) openBox.appendChild(emptyNote("Nothing left to do."));
+  else openBox.appendChild(board(open));
   if (!done.length) doneBox.appendChild(emptyNote("Nothing marked done yet."));
-  open.forEach((task) => openBox.appendChild(card(task)));
-  done.forEach((task) => doneBox.appendChild(card(task)));
+  else doneBox.appendChild(board(done));
 }
 
 function encode(data) {
