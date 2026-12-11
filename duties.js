@@ -1,3 +1,4 @@
+const LOCAL_KEY = "weddingDuties";
 const TOKEN_KEY = "weddingGithubToken";
 const REPO = "udara75/Udara-Shainy_wedding_day";
 const FILE = "duties.json";
@@ -13,6 +14,19 @@ let editingId = "";
 
 function setStatus(text) {
   status.textContent = text;
+}
+
+function localTasks() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(LOCAL_KEY) || "[]");
+    return Array.isArray(saved) ? saved : [];
+  } catch (error) {
+    return [];
+  }
+}
+
+function remember() {
+  localStorage.setItem(LOCAL_KEY, JSON.stringify(tasks));
 }
 
 function emptyNote(text) {
@@ -203,6 +217,7 @@ function byTime(a, b) {
 }
 
 function render() {
+  remember();
   openBox.replaceChildren();
   doneBox.replaceChildren();
   const open = tasks.filter((task) => !task.done).sort(byTime);
@@ -217,7 +232,33 @@ function encode(data) {
   return btoa(unescape(encodeURIComponent(JSON.stringify(data, null, 2) + "\n")));
 }
 
+async function readRemote() {
+  const urls = [
+    "https://raw.githubusercontent.com/" + REPO + "/main/" + FILE + "?t=" + Date.now(),
+    FILE + "?t=" + Date.now()
+  ];
+  for (const url of urls) {
+    try {
+      const response = await fetch(url);
+      if (!response.ok) continue;
+      const data = await response.json();
+      if (Array.isArray(data)) return data;
+    } catch (error) {
+      /* try the next copy */
+    }
+  }
+  return null;
+}
+
+function merge(remote) {
+  const remoteIds = new Set(remote.map((item) => item.id));
+  const extras = localTasks().filter((item) => item && item.id && !remoteIds.has(item.id));
+  tasks = remote.concat(extras);
+  remember();
+}
+
 async function publish() {
+  remember();
   const token = localStorage.getItem(TOKEN_KEY);
   if (!token) {
     setStatus("Saved on this screen only. Add the GitHub token, then save, so other people can see it.");
@@ -291,15 +332,10 @@ document.getElementById("token-form").addEventListener("submit", async (event) =
 });
 
 async function start() {
-  try {
-    const response = await fetch(FILE + "?t=" + Date.now());
-    if (response.ok) {
-      const data = await response.json();
-      if (Array.isArray(data)) tasks = data;
-    }
-  } catch (error) {
-    tasks = [];
-  }
+  tasks = localTasks();
+  render();
+  const remote = await readRemote();
+  if (remote) merge(remote);
   render();
   if (!canEdit) {
     document.getElementById("add-task").hidden = true;
