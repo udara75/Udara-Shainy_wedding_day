@@ -14,7 +14,10 @@ const WeddingAccess = (() => {
     "saxophone.html": ["Udara", "Shainy", "Naveen", "Ruwan", "Grandeezza", "WIFI music"],
     "questions.html": ["Udara", "Shainy"],
     "band.html": ["Udara", "Shainy", "Naveen", "Ruwan", "Grandeezza", "WIFI music"],
-    "duties.html": everyone
+    "duties.html": [
+      "Udara", "Shainy", "Naveen", "Roshen", "Sewwandi", "Shehan", "Sandani",
+      "Dilki", "Udari", "Shashik", "Samith", "Ruchira", "Ruwan", "Sanda", "Dulitha"
+    ]
   };
 
   const TOKEN_KEY = "weddingGithubToken";
@@ -31,8 +34,11 @@ const WeddingAccess = (() => {
     })
     .catch(() => {});
 
+  const dutiesOff = ["Grandeezza", "VMASTER", "Senuri-Deco", "WIFI music"];
+
   function allowed(file) {
-    const list = (lists && lists[file]) || defaults[file] || [];
+    let list = (lists && lists[file]) || defaults[file] || [];
+    if (file === "duties.html") list = list.filter((name) => !dutiesOff.includes(name));
     return list.includes("Udara") ? list.slice() : ["Udara"].concat(list);
   }
 

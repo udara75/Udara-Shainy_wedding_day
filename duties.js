@@ -5,6 +5,7 @@ const openBox = document.getElementById("open");
 const doneBox = document.getElementById("done");
 const status = document.getElementById("save-status");
 const me = sessionStorage.getItem("weddingUser") || "Someone";
+const canEdit = me === "Udara" || me === "Shainy";
 
 let tasks = [];
 let fileSha = "";
@@ -45,7 +46,7 @@ function taskRow(task) {
   const line = document.createElement("tr");
   const udara = task.rows[0] || { responsible: "", people: "" };
   const shainy = task.rows[1] || { responsible: "", people: "" };
-  const editing = editingId === task.id;
+  const editing = canEdit && editingId === task.id;
   const fromInput = field(task.timeFrom || task.time, () => {}, "time");
   const toInput = field(task.timeTo, () => {}, "time");
   const titleInput = field(task.title, () => {});
@@ -107,7 +108,7 @@ function taskRow(task) {
       await publish();
     });
     actions.append(save, remove);
-  } else {
+  } else if (canEdit) {
     const edit = document.createElement("button");
     edit.type = "button";
     edit.className = "quiet";
@@ -117,6 +118,8 @@ function taskRow(task) {
       render();
     });
     actions.appendChild(edit);
+  }
+  if (!editing) {
     if (task.done) {
       const who = document.createElement("span");
       who.className = "access-hint";
@@ -298,6 +301,13 @@ async function start() {
     tasks = [];
   }
   render();
+  if (!canEdit) {
+    document.getElementById("add-task").hidden = true;
+    document.getElementById("token-form").hidden = true;
+    document.getElementById("save-duties").hidden = true;
+    document.querySelector(".lead").textContent = "You can mark a task done. Udara and Shainy can edit or delete tasks.";
+    return;
+  }
   if (!localStorage.getItem(TOKEN_KEY)) {
     setStatus("Add the GitHub token once on this browser so saved tasks are stored for everyone.");
   }
