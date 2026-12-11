@@ -1,7 +1,8 @@
 [
   {
     "id": "cake-serving",
-    "time": "",
+    "timeFrom": "",
+    "timeTo": "",
     "title": "Cake serving",
     "done": false,
     "doneBy": "",

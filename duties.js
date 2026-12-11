@@ -46,7 +46,8 @@ function taskRow(task) {
   const udara = task.rows[0] || { responsible: "", people: "" };
   const shainy = task.rows[1] || { responsible: "", people: "" };
   const editing = editingId === task.id;
-  const timeInput = field(task.time, () => {}, "time");
+  const fromInput = field(task.timeFrom || task.time, () => {}, "time");
+  const toInput = field(task.timeTo, () => {}, "time");
   const titleInput = field(task.title, () => {});
   const udaraResponsible = field(udara.responsible, () => {});
   const udaraPeople = field(udara.people, () => {});
@@ -55,7 +56,7 @@ function taskRow(task) {
 
   if (editing) {
     line.append(
-      cell(timeInput),
+      cell(fromToFields(fromInput, toInput)),
       cell(titleInput),
       cell(udaraResponsible),
       cell(udaraPeople),
@@ -64,7 +65,7 @@ function taskRow(task) {
     );
   } else {
     line.append(
-      textCell(showTime(task.time)),
+      textCell(showRange(task)),
       textCell(task.title),
       textCell(udara.responsible),
       textCell(udara.people),
@@ -81,7 +82,9 @@ function taskRow(task) {
     save.type = "button";
     save.textContent = "Save";
     save.addEventListener("click", async () => {
-      task.time = timeInput.value;
+      task.timeFrom = fromInput.value;
+      task.timeTo = toInput.value;
+      delete task.time;
       task.title = titleInput.value.trim();
       if (!task.rows[0]) task.rows[0] = { side: "Udara's side", responsible: "", people: "" };
       if (!task.rows[1]) task.rows[1] = { side: "Shainy's side", responsible: "", people: "" };
@@ -166,8 +169,24 @@ function showTime(value) {
   return twelve + ":" + parts[1] + " " + suffix;
 }
 
+function showRange(task) {
+  const from = showTime(task.timeFrom || task.time);
+  const to = showTime(task.timeTo);
+  if (from && to) return from + " – " + to;
+  return from || to;
+}
+
+function fromToFields(fromInput, toInput) {
+  const wrap = document.createElement("div");
+  wrap.className = "duty-range";
+  wrap.append(fromInput, document.createTextNode(" to "), toInput);
+  return wrap;
+}
+
 function byTime(a, b) {
-  return (a.time || "99:99").localeCompare(b.time || "99:99");
+  const left = a.timeFrom || a.time || "99:99";
+  const right = b.timeFrom || b.time || "99:99";
+  return left.localeCompare(right);
 }
 
 function render() {
@@ -221,7 +240,8 @@ async function publish() {
 
 document.getElementById("add-task").addEventListener("submit", async (event) => {
   event.preventDefault();
-  const time = document.getElementById("task-time");
+  const timeFrom = document.getElementById("task-from");
+  const timeTo = document.getElementById("task-to");
   const title = document.getElementById("task-title");
   const udaraResponsible = document.getElementById("udara-responsible");
   const udaraPeople = document.getElementById("udara-people");
@@ -229,7 +249,8 @@ document.getElementById("add-task").addEventListener("submit", async (event) => 
   const shainyPeople = document.getElementById("shainy-people");
   tasks.push({
     id: Date.now().toString(),
-    time: time.value,
+    timeFrom: timeFrom.value,
+    timeTo: timeTo.value,
     title: title.value.trim(),
     done: false,
     doneBy: "",
