@@ -1,4 +1,5 @@
 const LOCAL_KEY = "weddingDuties";
+const REMOVED_KEY = "weddingDutiesRemoved";
 const TOKEN_KEY = "weddingGithubToken";
 const REPO = "udara75/Udara-Shainy_wedding_day";
 const FILE = "duties.json";
@@ -27,6 +28,15 @@ function localTasks() {
 
 function remember() {
   localStorage.setItem(LOCAL_KEY, JSON.stringify(tasks));
+}
+
+function removedTasks() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(REMOVED_KEY) || "{}");
+    return saved && typeof saved === "object" ? saved : {};
+  } catch (error) {
+    return {};
+  }
 }
 
 function emptyNote(text) {
@@ -107,6 +117,7 @@ function taskRow(task) {
       task.rows[0].people = udaraPeople.value.trim();
       task.rows[1].responsible = shainyResponsible.value.trim();
       task.rows[1].people = shainyPeople.value.trim();
+      task.updated = Date.now();
       editingId = "";
       render();
       await publish();
@@ -117,6 +128,9 @@ function taskRow(task) {
     remove.textContent = "Delete";
     remove.addEventListener("click", async () => {
       tasks = tasks.filter((item) => item.id !== task.id);
+      const removed = removedTasks();
+      removed[task.id] = Date.now();
+      localStorage.setItem(REMOVED_KEY, JSON.stringify(removed));
       editingId = "";
       render();
       await publish();
@@ -145,6 +159,7 @@ function taskRow(task) {
       undo.addEventListener("click", async () => {
         task.done = false;
         task.doneBy = "";
+        task.updated = Date.now();
         render();
         await publish();
       });
@@ -156,6 +171,7 @@ function taskRow(task) {
       button.addEventListener("click", async () => {
         task.done = true;
         task.doneBy = me;
+        task.updated = Date.now();
         render();
         await publish();
       });
@@ -251,20 +267,35 @@ async function readRemote() {
 }
 
 function merge(remote) {
-  const remoteIds = new Set(remote.map((item) => item.id));
-  const extras = localTasks().filter((item) => item && item.id && !remoteIds.has(item.id));
-  tasks = remote.concat(extras);
+  const local = localTasks();
+  const localById = new Map(local.map((item) => [item.id, item]));
+  const removed = removedTasks();
+  const seen = new Set();
+  const merged = [];
+  remote.forEach((item) => {
+    if (!item || !item.id) return;
+    seen.add(item.id);
+    if ((removed[item.id] || 0) > (item.updated || 0)) return;
+    const mine = localById.get(item.id);
+    if (mine && (mine.updated || 0) > (item.updated || 0)) merged.push(mine);
+    else merged.push(item);
+  });
+  local.forEach((item) => {
+    if (item && item.id && !seen.has(item.id) && !removed[item.id]) merged.push(item);
+  });
+  tasks = merged;
   remember();
 }
 
 async function publish() {
   remember();
-  const token = localStorage.getItem(TOKEN_KEY);
+  const token = (localStorage.getItem(TOKEN_KEY) || "").replace(/^Bearer\s+/i, "").trim();
   if (!token) {
     setStatus("Saved on this screen only. Add the GitHub token, then save, so other people can see it.");
     return;
   }
   setStatus("Saving…");
+  fileSha = "";
   const current = await fetch("https://api.github.com/repos/" + REPO + "/contents/" + FILE, {
     headers: { Authorization: "Bearer " + token, Accept: "application/vnd.github+json" }
   });
@@ -285,10 +316,18 @@ async function publish() {
     body: JSON.stringify(body)
   });
   if (!saved.ok) {
-    setStatus("Could not save. Check that the token can edit this repository.");
+    let reason = "GitHub refused the save.";
+    try {
+      const detail = await saved.json();
+      if (detail && detail.message) reason = detail.message;
+    } catch (error) {
+      reason = "GitHub refused the save (" + saved.status + ").";
+    }
+    setStatus(reason + " Use a token with Contents set to Read and write for this repository.");
     return;
   }
   fileSha = (await saved.json()).content.sha;
+  localStorage.removeItem(REMOVED_KEY);
   setStatus("Saved. Other people will see it after the site updates.");
 }
 
@@ -308,6 +347,7 @@ document.getElementById("add-task").addEventListener("submit", async (event) => 
     title: title.value.trim(),
     done: false,
     doneBy: "",
+    updated: Date.now(),
     rows: [
       { side: "Udara's side", responsible: udaraResponsible.value.trim(), people: udaraPeople.value.trim() },
       { side: "Shainy's side", responsible: shainyResponsible.value.trim(), people: shainyPeople.value.trim() }
