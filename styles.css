@@ -604,4 +604,6 @@ textarea {
 }
 .duty-table th { background: var(--blush); font-weight: 500; }
 .duty-table input { width: 11rem; padding: 0.4rem 0.5rem; }
-.duty-table button { width: auto; margin: 0.25rem 0 0; padding: 0.45rem 0.8rem; }
+.duty-table button { width: auto; margin: 0; padding: 0.45rem 0.8rem; }
+.duty-actions { display: flex; align-items: center; gap: 0.4rem; }
+.duty-actions .access-hint { margin: 0; white-space: nowrap; }

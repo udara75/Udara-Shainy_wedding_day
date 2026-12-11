@@ -8,6 +8,7 @@ const me = sessionStorage.getItem("weddingUser") || "Someone";
 
 let tasks = [];
 let fileSha = "";
+let editingId = "";
 
 function setStatus(text) {
   status.textContent = text;
@@ -33,44 +34,100 @@ function cell(node) {
   return box;
 }
 
+function textCell(text) {
+  const box = document.createElement("td");
+  box.textContent = text;
+  return box;
+}
+
 function taskRow(task) {
   const line = document.createElement("tr");
   const udara = task.rows[0] || { responsible: "", people: "" };
   const shainy = task.rows[1] || { responsible: "", people: "" };
-  line.append(
-    cell(field(task.title, (value) => { task.title = value; })),
-    cell(field(udara.responsible, (value) => { udara.responsible = value; })),
-    cell(field(udara.people, (value) => { udara.people = value; })),
-    cell(field(shainy.responsible, (value) => { shainy.responsible = value; })),
-    cell(field(shainy.people, (value) => { shainy.people = value; }))
-  );
+  const editing = editingId === task.id;
+  const titleInput = field(task.title, () => {});
+  const udaraResponsible = field(udara.responsible, () => {});
+  const udaraPeople = field(udara.people, () => {});
+  const shainyResponsible = field(shainy.responsible, () => {});
+  const shainyPeople = field(shainy.people, () => {});
+
+  if (editing) {
+    line.append(
+      cell(titleInput),
+      cell(udaraResponsible),
+      cell(udaraPeople),
+      cell(shainyResponsible),
+      cell(shainyPeople)
+    );
+  } else {
+    line.append(
+      textCell(task.title),
+      textCell(udara.responsible),
+      textCell(udara.people),
+      textCell(shainy.responsible),
+      textCell(shainy.people)
+    );
+  }
 
   const action = document.createElement("td");
-  if (task.done) {
-    action.textContent = "Done by " + task.doneBy;
-    const undo = document.createElement("button");
-    undo.type = "button";
-    undo.className = "quiet";
-    undo.textContent = "Undo";
-    undo.addEventListener("click", async () => {
-      task.done = false;
-      task.doneBy = "";
+  const actions = document.createElement("div");
+  actions.className = "duty-actions";
+  if (editing) {
+    const save = document.createElement("button");
+    save.type = "button";
+    save.textContent = "Save";
+    save.addEventListener("click", async () => {
+      task.title = titleInput.value.trim();
+      if (!task.rows[0]) task.rows[0] = { side: "Udara's side", responsible: "", people: "" };
+      if (!task.rows[1]) task.rows[1] = { side: "Shainy's side", responsible: "", people: "" };
+      task.rows[0].responsible = udaraResponsible.value.trim();
+      task.rows[0].people = udaraPeople.value.trim();
+      task.rows[1].responsible = shainyResponsible.value.trim();
+      task.rows[1].people = shainyPeople.value.trim();
+      editingId = "";
       render();
       await publish();
     });
-    action.appendChild(undo);
+    actions.appendChild(save);
   } else {
-    const button = document.createElement("button");
-    button.type = "button";
-    button.textContent = "Mark done";
-    button.addEventListener("click", async () => {
-      task.done = true;
-      task.doneBy = me;
+    const edit = document.createElement("button");
+    edit.type = "button";
+    edit.className = "quiet";
+    edit.textContent = "Edit";
+    edit.addEventListener("click", () => {
+      editingId = task.id;
       render();
-      await publish();
     });
-    action.appendChild(button);
+    actions.appendChild(edit);
+    if (task.done) {
+      const who = document.createElement("span");
+      who.className = "access-hint";
+      who.textContent = "Done by " + task.doneBy;
+      const undo = document.createElement("button");
+      undo.type = "button";
+      undo.className = "quiet";
+      undo.textContent = "Undo";
+      undo.addEventListener("click", async () => {
+        task.done = false;
+        task.doneBy = "";
+        render();
+        await publish();
+      });
+      actions.append(who, undo);
+    } else {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.textContent = "Mark done";
+      button.addEventListener("click", async () => {
+        task.done = true;
+        task.doneBy = me;
+        render();
+        await publish();
+      });
+      actions.appendChild(button);
+    }
   }
+  action.appendChild(actions);
   line.appendChild(action);
   return line;
 }
@@ -82,7 +139,7 @@ function board(list) {
   grid.className = "duty-table";
   const head = document.createElement("thead");
   const headRow = document.createElement("tr");
-  ["Task", "Udara responsible", "Udara people", "Shainy responsible", "Shainy people", ""].forEach((text) => {
+  ["Task", "Udara's responsible", "Udara's people", "Shainy's responsible", "Shainy's people", ""].forEach((text) => {
     const cellHead = document.createElement("th");
     cellHead.textContent = text;
     headRow.appendChild(cellHead);
