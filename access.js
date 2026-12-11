@@ -13,7 +13,8 @@ const WeddingAccess = (() => {
     "timeline.html": everyone,
     "saxophone.html": ["Udara", "Shainy", "Naveen", "Ruwan", "Grandeezza", "WIFI music"],
     "questions.html": ["Udara", "Shainy"],
-    "band.html": ["Udara", "Shainy", "Naveen", "Ruwan", "Grandeezza", "WIFI music"]
+    "band.html": ["Udara", "Shainy", "Naveen", "Ruwan", "Grandeezza", "WIFI music"],
+    "duties.html": everyone
   };
 
   function allowed(file) {

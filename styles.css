@@ -586,3 +586,4 @@ textarea {
 }
 .qa-q { margin: 0 0 0.25rem; font-weight: 500; }
 .qa-card .access-hint { margin: 0 0 0.55rem; }
+.qa-card button { margin-top: 0.35rem; }

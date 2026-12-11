@@ -36,7 +36,8 @@ const sections = [
   { icon: "⏳", title: "Event timeline", note: "The order of the day", href: "timeline.html" },
   { icon: "🎷", title: "Saxophone", note: "Music cues and set list", href: "saxophone.html" },
   { icon: "🎵", title: "Band", note: "Saxophone and the event timeline", href: "band.html" },
-  { icon: "❓", title: "Questions", note: "Ask, answer, and mark complete", href: "questions.html" }
+  { icon: "❓", title: "Questions", note: "Ask, answer, and mark complete", href: "questions.html" },
+  { icon: "✅", title: "Duties", note: "Tasks to finish and mark done", href: "duties.html" }
 ];
 
 const gate = document.getElementById("gate");
