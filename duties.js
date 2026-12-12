@@ -3,6 +3,7 @@ const REMOVED_KEY = "weddingDutiesRemoved";
 const TOKEN_KEY = "weddingGithubToken";
 const REPO = "udara75/Udara-Shainy_wedding_day";
 const FILE = "duties.json";
+const BIN = "https://api.npoint.io/6aea561451c6a9a1d5ae";
 const openBox = document.getElementById("open");
 const doneBox = document.getElementById("done");
 const status = document.getElementById("save-status");
@@ -249,21 +250,14 @@ function encode(data) {
 }
 
 async function readRemote() {
-  const urls = [
-    "https://raw.githubusercontent.com/" + REPO + "/main/" + FILE + "?t=" + Date.now(),
-    FILE + "?t=" + Date.now()
-  ];
-  for (const url of urls) {
-    try {
-      const response = await fetch(url);
-      if (!response.ok) continue;
-      const data = await response.json();
-      if (Array.isArray(data)) return data;
-    } catch (error) {
-      /* try the next copy */
-    }
+  try {
+    const response = await fetch(BIN, { cache: "no-store" });
+    if (!response.ok) return null;
+    const data = await response.json();
+    return Array.isArray(data) ? data : null;
+  } catch (error) {
+    return null;
   }
-  return null;
 }
 
 function merge(remote) {
@@ -289,46 +283,24 @@ function merge(remote) {
 
 async function publish() {
   remember();
-  const token = (localStorage.getItem(TOKEN_KEY) || "").replace(/^Bearer\s+/i, "").trim();
-  if (!token) {
-    setStatus("Saved on this screen only. Add the GitHub token, then save, so other people can see it.");
-    return;
-  }
   setStatus("Saving…");
-  fileSha = "";
-  const current = await fetch("https://api.github.com/repos/" + REPO + "/contents/" + FILE, {
-    headers: { Authorization: "Bearer " + token, Accept: "application/vnd.github+json" }
-  });
-  if (current.ok) fileSha = (await current.json()).sha;
-  const body = {
-    message: "Update wedding duties",
-    content: encode(tasks),
-    branch: "main"
-  };
-  if (fileSha) body.sha = fileSha;
-  const saved = await fetch("https://api.github.com/repos/" + REPO + "/contents/" + FILE, {
-    method: "PUT",
-    headers: {
-      Authorization: "Bearer " + token,
-      Accept: "application/vnd.github+json",
-      "Content-Type": "application/json"
-    },
-    body: JSON.stringify(body)
-  });
-  if (!saved.ok) {
-    let reason = "GitHub refused the save.";
-    try {
-      const detail = await saved.json();
-      if (detail && detail.message) reason = detail.message;
-    } catch (error) {
-      reason = "GitHub refused the save (" + saved.status + ").";
-    }
-    setStatus(reason + " Use a token with Contents set to Read and write for this repository.");
+  let saved;
+  try {
+    saved = await fetch(BIN, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(tasks)
+    });
+  } catch (error) {
+    setStatus("Could not save the shared list. Check the connection and try again.");
     return;
   }
-  fileSha = (await saved.json()).content.sha;
+  if (!saved.ok) {
+    setStatus("Could not save the shared list. Try again.");
+    return;
+  }
   localStorage.removeItem(REMOVED_KEY);
-  setStatus("Saved. Other people will see it after the site updates.");
+  setStatus("Saved. Other people will see this when they open or refresh Duties.");
 }
 
 document.getElementById("add-task").addEventListener("submit", async (event) => {
@@ -377,15 +349,11 @@ async function start() {
   const remote = await readRemote();
   if (remote) merge(remote);
   render();
+  document.getElementById("token-form").hidden = true;
   if (!canEdit) {
     document.getElementById("add-task").hidden = true;
-    document.getElementById("token-form").hidden = true;
     document.getElementById("save-duties").hidden = true;
     document.querySelector(".lead").textContent = "You can mark a task done. Udara and Shainy can edit or delete tasks.";
-    return;
-  }
-  if (!localStorage.getItem(TOKEN_KEY)) {
-    setStatus("Add the GitHub token once on this browser so saved tasks are stored for everyone.");
   }
 }
 
