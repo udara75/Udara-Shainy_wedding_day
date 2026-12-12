@@ -120,14 +120,20 @@ def is_separator(line: str) -> bool:
     return bool(re.match(r"^-{3,}", line.strip()))
 
 
+RSVP_HIDE = "__HIDE__"
+
+
 def normalize_rsvp_by(raw):
-    """Optional custom RSVP deadline text, e.g. Dec 1 → December 1, 2026."""
+    """Optional custom RSVP deadline text, e.g. Dec 1 → December 1, 2026.
+    Use none/hide/off to hide RSVP entirely (name still shows)."""
     if raw is None:
         return None
     s = re.sub(r"\s+", " ", str(raw)).strip()
-    if not s or s in {"_", "-", ""}:
+    if not s or s in {"_", ""}:
         return None
     key = s.lower().replace(",", "").replace(".", "")
+    if key in {"none", "hide", "off", "no", "no date", "nodate", "-"}:
+        return RSVP_HIDE
     aliases = {
         "dec 1": "December 1, 2026",
         "dec 01": "December 1, 2026",
@@ -246,8 +252,11 @@ for i, line in enumerate(lines):
     if gid in seen_ids:
         gid = f"{gid}-{i + 1}"
     seen_ids[gid] = True
-    # Additional (END) default RSVP Nov 30 unless a custom date was set
-    if rsvp_by is None and section == "END":
+    hide_rsvp = rsvp_by == RSVP_HIDE
+    if hide_rsvp:
+        rsvp_by = None
+    # Additional (END) default RSVP Nov 30 unless custom date or explicitly hidden
+    elif rsvp_by is None and section == "END":
         rsvp_by = "November 30, 2026"
     guests.append(
         {
@@ -257,6 +266,7 @@ for i, line in enumerate(lines):
             "seat": seat,
             "file_num": file_num,
             "rsvp_by": rsvp_by,
+            "hide_rsvp": hide_rsvp,
         }
     )
 
@@ -366,6 +376,7 @@ codes_path.write_text(
 out_lines = [
     "# Format: 1. Guest Name | TableCode",
     "# Optional RSVP date: 51. Name | 6 | December 1, 2026",
+    "# Hide RSVP (name only): 145. Name | END | none",
     "# Codes: C = Couple, R = Reserved, 1–18 = guest tables",
     "# NA = Not attending but invite | END = Additional (RSVP Nov 30) | END:6 = Additional + Table 6",
     "# List numbers are FIXED (guest-numbers.json). Do not renumber by hand.",
@@ -382,9 +393,12 @@ for g in guests:
         current_section = g["section"]
     tag = file_table_tag(g["section"], g["seat"])
     # Don't rewrite END's default Nov 30 into the file (it's implied)
-    rsvp_out = g.get("rsvp_by")
-    if rsvp_out == "November 30, 2026" and g["section"] == "END":
-        rsvp_out = None
+    if g.get("hide_rsvp"):
+        rsvp_out = "none"
+    else:
+        rsvp_out = g.get("rsvp_by")
+        if rsvp_out == "November 30, 2026" and g["section"] == "END":
+            rsvp_out = None
     if tag is None and not rsvp_out:
         out_lines.append(f"{g['num']}. {g['name']}")
     elif tag is None and rsvp_out:
@@ -398,14 +412,14 @@ for g in guests:
 guest_js_rows = []
 for g in guests:
     table_js = "null" if g["seat"] is None else f'"{g["seat"]}"'
-    if g.get("rsvp_by"):
-        guest_js_rows.append(
-            f'  {{ id: "{g["id"]}", code: "{g["code"]}", name: "{g["name"]}", table: {table_js}, rsvpBy: "{g["rsvp_by"]}" }}'
-        )
-    else:
-        guest_js_rows.append(
-            f'  {{ id: "{g["id"]}", code: "{g["code"]}", name: "{g["name"]}", table: {table_js} }}'
-        )
+    extra = ""
+    if g.get("hide_rsvp"):
+        extra = ", hideRsvpBy: true"
+    elif g.get("rsvp_by"):
+        extra = f', rsvpBy: "{g["rsvp_by"]}"'
+    guest_js_rows.append(
+        f'  {{ id: "{g["id"]}", code: "{g["code"]}", name: "{g["name"]}", table: {table_js}{extra} }}'
+    )
 
 (root / "guests.js").write_text(
     f"""// Guest personalization — fixed letter-hex codes (a–f only, offset by n)
@@ -451,6 +465,8 @@ for g in guests:
     rsvp_note = g.get("rsvp_by") or ""
     if g["section"] == "NA":
         seat = "Not attending but invite"
+    elif g.get("hide_rsvp"):
+        seat = "Additional · no RSVP · Table TBD" if not g["seat"] else f"Table {g['seat']} (no RSVP)"
     elif g["seat"]:
         seat = f"Table {g['seat']}"
         if g["section"] == "END" or rsvp_note:
