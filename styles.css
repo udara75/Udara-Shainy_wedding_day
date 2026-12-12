@@ -310,6 +310,19 @@ button.quiet:hover {
   color: var(--gold);
 }
 .timeline p { margin: 0.25rem 0 0; }
+.timeline .steps {
+  margin: 0.45rem 0 0;
+  padding-left: 1.2rem;
+}
+.timeline .steps li {
+  padding: 0.15rem 0;
+  border: 0;
+}
+.timeline .aside {
+  margin-top: 0.45rem;
+  color: var(--muted);
+  font-size: 0.92rem;
+}
 
 a.download {
   display: block;
