@@ -295,33 +295,124 @@ button.quiet:hover {
 
 .timeline {
   list-style: none;
-  margin: 0.4rem 0 0;
-  padding: 0;
+  position: relative;
+  margin: 1rem 0 0;
+  padding: 0.4rem 0 0.2rem;
 }
-.timeline li {
-  padding: 0.85rem 0;
-  border-top: 1px solid var(--line);
+.timeline::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: #cbb6e6;
+  transform: translateX(-50%);
 }
-.timeline time {
-  display: block;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  font-size: 0.78rem;
-  color: var(--gold);
-}
-.timeline p { margin: 0.25rem 0 0; }
-.timeline .steps {
-  margin: 0.45rem 0 0;
-  padding-left: 1.2rem;
-}
-.timeline .steps li {
-  padding: 0.15rem 0;
+.timeline > li {
+  position: relative;
+  width: 50%;
+  padding: 0.35rem 1.7rem 1.15rem;
   border: 0;
 }
+.timeline > li:nth-child(odd) {
+  margin-right: auto;
+  text-align: right;
+}
+.timeline > li:nth-child(even) {
+  margin-left: 50%;
+  text-align: left;
+}
+.timeline .emoji {
+  position: absolute;
+  top: 0.15rem;
+  width: 2.1rem;
+  height: 2.1rem;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #fff;
+  border: 1px solid #e3d7f2;
+  font-size: 1.05rem;
+}
+.timeline > li:nth-child(odd) .emoji { right: -1.05rem; }
+.timeline > li:nth-child(even) .emoji { left: -1.05rem; }
+.timeline time {
+  display: block;
+  background: none;
+  color: var(--ink);
+  padding: 0;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 1.35rem;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+  line-height: 1;
+}
+.timeline strong {
+  display: block;
+  margin-top: 0.2rem;
+  font-size: 0.72rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
 .timeline .aside {
-  margin-top: 0.45rem;
+  margin: 0.45rem 0 0;
   color: var(--muted);
-  font-size: 0.92rem;
+  font-size: 0.78rem;
+  font-weight: 400;
+  letter-spacing: 0;
+  text-transform: none;
+}
+.timeline .steps {
+  list-style: none;
+  counter-reset: step;
+  display: grid;
+  gap: 0.25rem;
+  margin: 0.45rem 0 0;
+  padding: 0;
+}
+.timeline > li:nth-child(odd) .steps { justify-items: end; }
+.timeline .steps li {
+  counter-increment: step;
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  width: fit-content;
+  max-width: 100%;
+  padding: 0.2rem 0;
+  border: 0;
+  background: none;
+  font-size: 0.82rem;
+  text-align: left;
+}
+.timeline > li:nth-child(odd) .steps li { flex-direction: row-reverse; }
+.timeline .steps li::before {
+  content: counter(step);
+  flex: 0 0 auto;
+  width: 1.15rem;
+  height: 1.15rem;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--blush);
+  color: var(--ink);
+  font-size: 0.68rem;
+}
+@media (max-width: 640px) {
+  .timeline::before { left: 1.05rem; transform: none; }
+  .timeline > li,
+  .timeline > li:nth-child(even) {
+    width: auto;
+    margin-left: 0;
+    padding: 0 0 1rem 2.8rem;
+    text-align: left;
+  }
+  .timeline > li:nth-child(odd) .emoji,
+  .timeline > li:nth-child(even) .emoji { left: 0; right: auto; }
+  .timeline > li:nth-child(odd) .steps { justify-items: start; }
+  .timeline > li:nth-child(odd) .steps li { flex-direction: row; }
 }
 
 a.download {
