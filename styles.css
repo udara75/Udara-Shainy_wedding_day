@@ -293,6 +293,28 @@ button.quiet:hover {
 
 .facts a { color: var(--gold); }
 
+.pair {
+  display: grid;
+  grid-template-columns: 1.4fr 0.8fr;
+  gap: 1.5rem;
+  align-items: start;
+}
+.pair h2 { font-size: 1.6rem; margin-bottom: 0.2rem; }
+.timeline.rail,
+.timeline.rail > li,
+.timeline.rail > li:nth-child(even) {
+  width: auto;
+  margin-left: 0;
+  text-align: left;
+}
+.timeline.rail::before { left: 1.05rem; transform: none; }
+.timeline.rail > li { padding: 0 0 1rem 2.8rem; }
+.timeline.rail > li .emoji,
+.timeline.rail > li:nth-child(odd) .emoji,
+.timeline.rail > li:nth-child(even) .emoji { left: 0; right: auto; }
+@media (max-width: 800px) {
+  .pair { grid-template-columns: 1fr; }
+}
 .timeline {
   list-style: none;
   position: relative;
