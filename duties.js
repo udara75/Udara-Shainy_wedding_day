@@ -260,22 +260,33 @@ async function readRemote() {
   }
 }
 
+function titleKey(task) {
+  return (task.title || "").trim().toLowerCase();
+}
+
 function merge(remote) {
   const local = localTasks();
   const localById = new Map(local.map((item) => [item.id, item]));
   const removed = removedTasks();
   const seen = new Set();
+  const titles = new Set();
   const merged = [];
   remote.forEach((item) => {
     if (!item || !item.id) return;
+    const key = titleKey(item);
+    if (titles.has(key)) return;
     seen.add(item.id);
+    titles.add(key);
     if ((removed[item.id] || 0) > (item.updated || 0)) return;
     const mine = localById.get(item.id);
     if (mine && (mine.updated || 0) > (item.updated || 0)) merged.push(mine);
     else merged.push(item);
   });
   local.forEach((item) => {
-    if (item && item.id && !seen.has(item.id) && !removed[item.id]) merged.push(item);
+    if (!item || !item.id || seen.has(item.id) || removed[item.id]) return;
+    if (titles.has(titleKey(item))) return;
+    titles.add(titleKey(item));
+    merged.push(item);
   });
   tasks = merged;
   remember();
