@@ -297,9 +297,16 @@ button.quiet:hover {
   display: grid;
   grid-template-columns: 1.4fr 0.8fr;
   gap: 1.5rem;
-  align-items: start;
+  align-items: stretch;
 }
+.pair section { display: flex; flex-direction: column; }
 .pair h2 { font-size: 1.6rem; margin-bottom: 0.2rem; }
+.timeline.rail {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
 .timeline.rail,
 .timeline.rail > li,
 .timeline.rail > li:nth-child(even) {
