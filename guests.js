@@ -13,7 +13,9 @@ const seating = {
       "Miss Dilmi Yasara",
       "Miss Dilki Nimhara",
       "Mr Milton Paris",
-      "Mr Dulmika Ruvishan"
+      "Mr Dulmika Ruvishan",
+      "Mr Ishara Tharanga",
+      "Dr Tharani Adhikari"
     ]
   },
   "02": {
@@ -141,10 +143,7 @@ const seating = {
       "Dr Dayathri Kuruwita",
       "Miss Ravindi Kuruwita",
       "Miss Venuri Amalya",
-      "Miss Lithmi Hettiarachchi",
-      "Mr Janaka Premnath",
-      "Mrs Kumari Gunathilake",
-      "Master Dhaniru Randil"
+      "Miss Lithmi Hettiarachchi"
     ]
   },
   "10": {
@@ -247,13 +246,13 @@ const seating = {
       "Mr Shashika Perera",
       "Mrs Chandima Fernando",
       "Master Shashin Perera",
-      "Mrs Agnus",
       "Mr Rashan Perera",
       "Mrs Malshani",
       "Miss Nicoli Perera",
-      "Mr Ishara Tharanga",
-      "Dr Tharani Adhikari",
       "Mrs Eranga Arsakularathne",
+      "Mr Janaka Premnath",
+      "Mrs Kumari Gunathilake",
+      "Master Dhaniru Randil",
       "Master Daham"
     ]
   },
