@@ -82,7 +82,7 @@ const seating = {
   },
   "06": {
     people: [
-      "Mr J. M. Gunathilake",
+      "Mr J. M. Gnanathilake",
       "Mrs Ashoka Malkanthi",
       "Mr Theekshana Yaparathna",
       "Mrs Madureka Gimhani",
