@@ -12,7 +12,8 @@ const seating = {
       "Miss Sandani Dilhara",
       "Miss Dilmi Yasara",
       "Miss Dilki Nimhara",
-      "Mr Milton Paris"
+      "Mr Milton Paris",
+      "Mr Dulmika Ruvishan"
     ]
   },
   "02": {
@@ -204,7 +205,9 @@ const seating = {
       "Mr Naveen Wickremasinghe",
       "Mrs Chanuri Saneesha",
       "Mrs Weranga Kaweesha",
-      "Miss Sapna Gamage"
+      "Miss Sapna Gamage",
+      "Mr Ashen Lahiru",
+      "Mr Tharindu Dilshan"
     ]
   },
   "14": {
@@ -218,9 +221,9 @@ const seating = {
       "Mr Sisith Thushan",
       "Mr Sachith Madushan",
       "Mr Frank Lakshan",
-      "Mr Dulmika Ruvishan",
-      "Mr Ashen Lahiru",
-      "Mr Tharindu Dilshan"
+      "Mr Charuka Rathnamalala",
+      "Mr Lalantha Jayasinghe",
+      "Mr Dineru Disanayake"
     ]
   },
   "15": {
