@@ -12,10 +12,7 @@ const seating = {
       "Miss Sandani Dilhara",
       "Miss Dilmi Yasara",
       "Miss Dilki Nimhara",
-      "Mr Milton Paris",
-      "Mr Dulmika Ruvishan",
-      "Mr Ishara Tharanga",
-      "Dr Tharani Adhikari"
+      "Mr Milton Paris"
     ]
   },
   "02": {
@@ -137,7 +134,8 @@ const seating = {
       "Dr Nishani Chathurika",
       "Dr Jayamini Akuranthilake",
       "Dr Harini Rupasinghe",
-      "Dr Tharini Nimasha",
+      "Dr Tharini Vithanage",
+      "Dr Dulanjalee Dissanayake",
       "Dr Maduka Fernando",
       "Mr Ravindran Priyalal",
       "Dr Dayathri Kuruwita",
@@ -154,6 +152,8 @@ const seating = {
       "Mr Hilari Costa",
       "Mr Lal Fernando",
       "Mr Priyantha Jayasooriya",
+      "Mr Anura Perera",
+      "Mr Dulmika Ruvishan",
       "VMASTER photography",
       "VMASTER photography",
       "VMASTER photography",
@@ -235,7 +235,7 @@ const seating = {
       "Mrs Darshika Nilochani",
       "Mrs L.D. Somawathi",
       "Miss Maneesha Sivaneththi",
-      "Mr Amila",
+      "Mr Amila Priyantha",
       "Mr W. Sudarman",
       "Mr W. Poojitha",
       "Mrs L.D. Surani"
@@ -249,7 +249,8 @@ const seating = {
       "Mr Rashan Perera",
       "Mrs Malshani",
       "Miss Nicoli Perera",
-      "Mrs Eranga Arsakularathne",
+      "Mrs Erandi Arsakularathne",
+      "Miss Odelia Perera",
       "Mr Janaka Premnath",
       "Mrs Kumari Gunathilake",
       "Master Dhaniru Randil",
@@ -262,7 +263,9 @@ const seating = {
       "Mr & Mrs Upali Bandara",
       "Mr & Mrs Upali Ariyawansha",
       "Mr & Mrs Shammi Fernando",
-      "Mr & Mrs Sheran Fernando"
+      "Mr & Mrs Sheran Fernando",
+      "Mr Ishara Tharanga",
+      "Dr Tharani Adhikari"
     ]
   },
   Head: { people: [] }
