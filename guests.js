@@ -1,5 +1,6 @@
 const seating = {
   "01": {
+    group: "Reserved",
     people: [
       "Mr Neel Rohanakumara",
       "Mrs Indrani Rathnayaka",
@@ -81,6 +82,7 @@ const seating = {
     ]
   },
   "06": {
+    group: "Reserved",
     people: [
       "Mr J. M. Gnanathilake",
       "Mrs Ashoka Malkanthi",
@@ -97,6 +99,7 @@ const seating = {
     ]
   },
   "07": {
+    group: "Reserved",
     people: [
       "Mr L.D. Karunadasa",
       "Mrs Leela Athuraliya",
@@ -178,6 +181,7 @@ const seating = {
     ]
   },
   "12": {
+    group: "Reserved",
     people: [
       "Mr Laxman Roy",
       "Mrs Rochana Perera",
