@@ -274,11 +274,110 @@ const seating = {
 const detail = document.getElementById("seat-detail");
 const guestList = document.getElementById("guest-list");
 const guestEmpty = document.getElementById("guest-empty");
+const searchInput = document.getElementById("guest-search-input");
+const searchResults = document.getElementById("guest-search-results");
+const searchHint = document.getElementById("guest-search-hint");
 
 function people() {
   return Object.entries(seating).flatMap(([table, seat]) =>
     seat.people.map((name) => ({ name, table, group: seat.group || "" }))
   );
+}
+
+const allGuests = people();
+
+function normalizeForSearch(text) {
+  return (text || "")
+    .toLowerCase()
+    .replace(/[.&]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function stripTitles(text) {
+  return (text || "")
+    .replace(/^(mr\.?|mrs\.?|miss\.?|master\.?|dr\.?|vmaster)\s+/gi, "")
+    .trim();
+}
+
+function tableLabel(table) {
+  return table === "Head" ? "Head table" : "Table " + table;
+}
+
+function searchGuests(query) {
+  const q = normalizeForSearch(query);
+  if (q.length < 2) return [];
+  return allGuests.filter((person) => {
+    const full = normalizeForSearch(person.name);
+    const short = normalizeForSearch(stripTitles(person.name));
+    return full.includes(q) || short.includes(q) || q.split(" ").every((part) => full.includes(part));
+  });
+}
+
+function renderSearchResults(matches) {
+  if (!searchResults || !searchHint) return;
+  searchResults.innerHTML = "";
+  if (!matches.length) {
+    searchResults.hidden = true;
+    searchHint.hidden = false;
+    searchHint.textContent = "No guests match that name. Try another spelling or part of the name.";
+    searchHint.classList.add("is-err");
+    return;
+  }
+  searchHint.classList.remove("is-err");
+  searchHint.hidden = true;
+  searchResults.hidden = false;
+  const limit = 25;
+  matches.slice(0, limit).forEach((person) => {
+    const item = document.createElement("li");
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "guest-search-hit";
+    const nameSpan = document.createElement("span");
+    nameSpan.className = "name";
+    nameSpan.textContent = person.name;
+    const tableSpan = document.createElement("span");
+    tableSpan.className = "table-tag";
+    let tag = tableLabel(person.table);
+    if (person.group) tag += " · " + person.group;
+    tableSpan.textContent = tag;
+    btn.append(nameSpan, tableSpan);
+    btn.addEventListener("click", () => {
+      showPerson(person);
+      detail.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    });
+    item.appendChild(btn);
+    searchResults.appendChild(item);
+  });
+  if (matches.length > limit) {
+    const more = document.createElement("li");
+    more.className = "guest-search-hint";
+    more.textContent = "Showing " + limit + " of " + matches.length + " matches. Type more letters to narrow down.";
+    searchResults.appendChild(more);
+  }
+}
+
+function onSearchInput() {
+  if (!searchInput) return;
+  const value = searchInput.value.trim();
+  if (value.length < 2) {
+    if (searchResults) {
+      searchResults.hidden = true;
+      searchResults.innerHTML = "";
+    }
+    if (searchHint) {
+      searchHint.hidden = false;
+      searchHint.classList.remove("is-err");
+      searchHint.textContent = value.length ? "Enter at least 2 letters to search." : "Enter at least 2 letters to search.";
+    }
+    return;
+  }
+  renderSearchResults(searchGuests(value));
+}
+
+if (searchInput) {
+  searchInput.addEventListener("input", onSearchInput);
+  searchInput.addEventListener("search", onSearchInput);
 }
 
 function clearMarks() {
@@ -364,7 +463,21 @@ if (assignedTables.length) {
     const names = document.createElement("ol");
     seat.people.forEach((name) => {
       const item = document.createElement("li");
-      item.textContent = name;
+      const person = allGuests.find((g) => g.name === name && g.table === table);
+      if (person) {
+        const link = document.createElement("button");
+        link.type = "button";
+        link.className = "guest-name-link";
+        link.textContent = name;
+        link.addEventListener("click", (e) => {
+          e.stopPropagation();
+          showPerson(person);
+          detail.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        });
+        item.appendChild(link);
+      } else {
+        item.textContent = name;
+      }
       names.appendChild(item);
     });
     block.appendChild(names);

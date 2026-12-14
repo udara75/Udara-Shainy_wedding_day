@@ -669,6 +669,91 @@ a.download {
 }
 
 .seat-detail { margin-top: 1rem; }
+
+.guest-search {
+  margin: 0 0 1.25rem;
+  padding: 1rem 1.05rem;
+  border: 1px solid var(--line);
+  border-radius: 0.9rem;
+  background: #fff;
+}
+.guest-search h2 {
+  margin: 0 0 0.35rem;
+  font-size: 1.15rem;
+}
+.guest-search .lead { margin: 0 0 0.75rem; }
+.guest-search-field { display: block; }
+.guest-search-field input {
+  width: 100%;
+  padding: 0.65rem 0.8rem;
+  border: 1px solid var(--line);
+  border-radius: 0.65rem;
+  font: inherit;
+  color: var(--ink);
+  background: var(--paper, #fbf9fc);
+}
+.guest-search-field input:focus {
+  outline: 2px solid #cbb6e6;
+  outline-offset: 1px;
+  border-color: #b9a0d8;
+}
+.guest-search-hint {
+  margin: 0.55rem 0 0;
+  font-size: 0.88rem;
+  color: var(--muted);
+}
+.guest-search-hint.is-err { color: #8b3a3a; }
+.guest-search-results {
+  list-style: none;
+  margin: 0.75rem 0 0;
+  padding: 0;
+  display: grid;
+  gap: 0.45rem;
+  max-height: 14rem;
+  overflow-y: auto;
+}
+.guest-search-results li { margin: 0; }
+.guest-search-hit {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.35rem 0.75rem;
+  width: 100%;
+  margin: 0;
+  padding: 0.65rem 0.8rem;
+  text-align: left;
+  border: 1px solid var(--line);
+  border-radius: 0.65rem;
+  background: #f7eefc;
+  color: var(--ink);
+  font: inherit;
+  cursor: pointer;
+}
+.guest-search-hit:hover,
+.guest-search-hit:focus-visible {
+  background: #efe4fb;
+  border-color: #cbb6e6;
+}
+.guest-search-hit .name { font-weight: 500; flex: 1 1 12rem; }
+.guest-search-hit .table-tag {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: #5c4678;
+  white-space: nowrap;
+}
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
 .guest-list { display: grid; gap: 0.55rem; }
 .guest-card {
   display: flex;
@@ -693,6 +778,19 @@ a.download {
   text-align: left;
 }
 .guest-card li { padding: 0.08rem 0; }
+.guest-name-link {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+.guest-card.is-on .guest-name-link { color: #fff; }
 .guest-card.is-on {
   background: #3c2a55;
   color: #fbf8ff;
