@@ -113,8 +113,8 @@ downloadButton.addEventListener("click", async () => {
       const seat = seating[table];
       const names = seat.people || [];
       if (!names.length) return;
-      const label = table === "Head" ? "Head table" : "Table " + table;
-      const group = seat.group ? "  ·  " + seat.group : "";
+      const label = (table === "Head" ? "Head table" : "Table " + table).replace(/\s*\(\d+\)/g, "");
+      const group = seat.group ? "  ·  " + seat.group.replace(/\s*\(\d+\)/g, "") : "";
       const lines = pdf.splitTextToSize(names.join("\n"), right - left - 8);
       room(24 + lines.length * 13);
       pdf.setFont("times", "bold");
