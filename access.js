@@ -20,9 +20,9 @@ const WeddingAccess = (() => {
     ]
   };
 
-  const TOKEN_KEY = "weddingGithubToken";
   const REPO = "udara75/Udara-Shainy_wedding_day";
   const FILE = "access.json";
+  const BIN = "https://api.npoint.io/55bac8dcd9f7f9de5149";
 
   let lists = cloneDefaults();
   let fileSha = "";
@@ -62,6 +62,7 @@ const WeddingAccess = (() => {
 
   async function fetchAccessJson() {
     const sources = [
+      BIN,
       "access.json?t=" + Date.now(),
       "https://raw.githubusercontent.com/" + REPO + "/main/" + FILE + "?t=" + Date.now()
     ];
@@ -99,60 +100,23 @@ const WeddingAccess = (() => {
     return list.join(", ");
   }
 
-  function encode(data) {
-    return btoa(unescape(encodeURIComponent(JSON.stringify(data, null, 2) + "\n")));
-  }
-
-  async function fetchFileSha(token) {
-    const current = await fetch("https://api.github.com/repos/" + REPO + "/contents/" + FILE, {
-      headers: { Authorization: "Bearer " + token, Accept: "application/vnd.github+json" }
-    });
-    if (!current.ok) return "";
-    return (await current.json()).sha || "";
-  }
-
-  async function publish(status, retry = true) {
-    const token = localStorage.getItem(TOKEN_KEY);
-    if (!token) {
-      status.textContent =
-        "Add the GitHub token once on this browser, then save again. That is what updates the list for everyone else.";
+  async function publish(status) {
+    let saved;
+    try {
+      saved = await fetch(BIN, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(lists)
+      });
+    } catch (error) {
+      status.textContent = "Could not save the shared list. Check the connection and try again.";
       return false;
     }
-
-    fileSha = await fetchFileSha(token);
-
-    const body = {
-      message: "Update who can open each page",
-      content: encode(lists),
-      branch: "main"
-    };
-    if (fileSha) body.sha = fileSha;
-
-    const saved = await fetch("https://api.github.com/repos/" + REPO + "/contents/" + FILE, {
-      method: "PUT",
-      headers: {
-        Authorization: "Bearer " + token,
-        Accept: "application/vnd.github+json",
-        "Content-Type": "application/json"
-      },
-      body: JSON.stringify(body)
-    });
-
     if (!saved.ok) {
-      if (saved.status === 409 && retry) {
-        return publish(status, false);
-      }
-      let detail = "";
-      try {
-        const err = await saved.json();
-        if (err && err.message) detail = " (" + err.message + ")";
-      } catch (_) {}
-      status.textContent = "Could not save. Check that the token can edit this repository." + detail;
+      status.textContent = "Could not save the shared list. Try again.";
       return false;
     }
-
-    fileSha = (await saved.json()).content.sha;
-    status.textContent = "Saved. Others see the new names after they refresh the site (wait ~1 min on GitHub Pages).";
+    status.textContent = "Saved. Other people see the new names when they refresh.";
     return true;
   }
 
@@ -209,25 +173,6 @@ const WeddingAccess = (() => {
     status.className = "access-hint";
     status.setAttribute("role", "status");
 
-    if (!localStorage.getItem(TOKEN_KEY)) {
-      const tokenInput = document.createElement("input");
-      tokenInput.type = "password";
-      tokenInput.autocomplete = "off";
-      tokenInput.placeholder = "GitHub token (same as Questions page)";
-      const tokenButton = document.createElement("button");
-      tokenButton.type = "button";
-      tokenButton.className = "quiet";
-      tokenButton.textContent = "Save token on this browser";
-      tokenButton.addEventListener("click", () => {
-        const token = tokenInput.value.trim();
-        if (!token) return;
-        localStorage.setItem(TOKEN_KEY, token);
-        tokenInput.value = "";
-        status.textContent = "Token saved. Tick names, then click Save names.";
-      });
-      box.append(tokenInput, tokenButton);
-    }
-
     const reloadButton = document.createElement("button");
     reloadButton.type = "button";
     reloadButton.className = "quiet";
@@ -242,7 +187,7 @@ const WeddingAccess = (() => {
         input.checked = fresh.has(input.value);
       });
       current.textContent = label(file);
-      status.textContent = "Reloaded. Checkboxes now match access.json on the site.";
+      status.textContent = "Reloaded the shared list.";
     });
 
     const save = document.createElement("button");
@@ -259,7 +204,7 @@ const WeddingAccess = (() => {
           current.textContent = label(file);
         }
       } catch (error) {
-        status.textContent = "Could not save. Check the connection and the token.";
+        status.textContent = "Could not save. Check the connection and try again.";
       } finally {
         save.disabled = false;
       }
