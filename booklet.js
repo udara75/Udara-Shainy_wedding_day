@@ -120,7 +120,7 @@ downloadButton.addEventListener("click", async () => {
       pdf.setFont("times", "bold");
       pdf.setFontSize(14);
       pdf.setTextColor(...ink);
-      pdf.text(label + group + "  (" + names.length + ")", left, y);
+      pdf.text(label + group, left, y);
       y += 16;
       pdf.setFont("helvetica", "normal");
       pdf.setFontSize(10);
