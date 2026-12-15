@@ -23,9 +23,10 @@ const WeddingAccess = (() => {
   const REPO = "udara75/Udara-Shainy_wedding_day";
   const FILE = "access.json";
   const BIN = "https://api.npoint.io/55bac8dcd9f7f9de5149";
+  const LOCAL_KEY = "weddingAccessLists";
 
   let lists = cloneDefaults();
-  let fileSha = "";
+  let savedAt = 0;
   let loading = null;
 
   const dutiesOff = ["Grandeezza", "VMASTER", "Senuri-Deco", "WIFI music"];
@@ -60,17 +61,43 @@ const WeddingAccess = (() => {
     });
   }
 
+  function remember() {
+    localStorage.setItem(LOCAL_KEY, JSON.stringify({ updated: savedAt, lists: lists }));
+  }
+
+  function localSaved() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(LOCAL_KEY) || "null");
+      if (saved && saved.lists && typeof saved.lists === "object") return saved;
+    } catch (error) {
+      /* keep the built-in list */
+    }
+    return null;
+  }
+
+  function unwrap(data) {
+    if (!data || typeof data !== "object") return null;
+    if (data.lists && typeof data.lists === "object") {
+      return { updated: Number(data.updated) || 0, lists: data.lists };
+    }
+    if (Array.isArray(data["guests.html"]) || Array.isArray(data["timeline.html"])) {
+      return { updated: 0, lists: data };
+    }
+    return null;
+  }
+
   async function fetchAccessJson() {
     const sources = [
-      BIN,
+      BIN + "?t=" + Date.now(),
       "access.json?t=" + Date.now(),
       "https://raw.githubusercontent.com/" + REPO + "/main/" + FILE + "?t=" + Date.now()
     ];
     for (const url of sources) {
       try {
-        const response = await fetch(url);
+        const response = await fetch(url, { cache: "no-store" });
         if (!response.ok) continue;
-        return await response.json();
+        const packed = unwrap(await response.json());
+        if (packed) return packed;
       } catch (_) {
         /* try next source */
       }
@@ -79,7 +106,12 @@ const WeddingAccess = (() => {
   }
 
   async function loadLists() {
-    mergeRemote(await fetchAccessJson());
+    const local = localSaved();
+    const remote = await fetchAccessJson();
+    const chosen = local && (!remote || local.updated > remote.updated) ? local : remote;
+    if (!chosen) return;
+    savedAt = chosen.updated || 0;
+    mergeRemote(chosen.lists);
   }
 
   const readyPromise = (loading = loadLists());
@@ -103,10 +135,12 @@ const WeddingAccess = (() => {
   async function publish(status) {
     let saved;
     try {
+      savedAt = Date.now();
+      remember();
       saved = await fetch(BIN, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(lists)
+        body: JSON.stringify({ updated: savedAt, lists: lists })
       });
     } catch (error) {
       status.textContent = "Could not save the shared list. Check the connection and try again.";
