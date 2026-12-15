@@ -263,11 +263,16 @@ const seating = {
   },
   "17": {
     people: [
-      "Mr & Mrs Ranjith Aberathne",
-      "Mr & Mrs Upali Bandara",
-      "Mr & Mrs Upali Ariyawansha",
-      "Mr & Mrs Shammi Fernando",
-      "Mr & Mrs Sheran Fernando",
+      "Mr Ranjith Aberathne",
+      "Mrs Ranjith Aberathne",
+      "Mr Upali Bandara",
+      "Mrs Upali Bandara",
+      "Mr Upali Ariyawansha",
+      "Mrs Upali Ariyawansha",
+      "Mr Shammi Fernando",
+      "Mrs Shammi Fernando",
+      "Mr Sheran Fernando",
+      "Mrs Sheran Fernando",
       "Mr Ishara Tharanga",
       "Dr Tharani Adhikari"
     ]
